@@ -1,0 +1,31 @@
+{
+  "holdout": 12357,
+  "subscriptions": 3034,
+  "top_20": [
+    {
+      "budget_pct": 20,
+      "calls": 2471,
+      "conversion_pct": 24.55,
+      "expected_subscriptions": 606.7,
+      "recall_pct": 20.0,
+      "strategy": "Random"
+    },
+    {
+      "budget_pct": 20,
+      "calls": 2471,
+      "conversion_pct": 43.63,
+      "expected_subscriptions": 1077.99,
+      "recall_pct": 35.53,
+      "strategy": "Prior outcome"
+    },
+    {
+      "budget_pct": 20,
+      "calls": 2471,
+      "conversion_pct": 60.03,
+      "expected_subscriptions": 1483.23,
+      "recall_pct": 48.89,
+      "strategy": "With duration"
+    }
+  ],
+  "training": 28831
+}

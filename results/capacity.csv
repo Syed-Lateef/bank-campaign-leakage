@@ -1,0 +1,16 @@
+strategy,budget_pct,calls,expected_subscriptions,conversion_pct,recall_pct
+Random,10,1235,303.23,24.55,9.99
+Prior outcome,10,1235,828.0,67.04,27.29
+With duration,10,1235,811.61,65.72,26.75
+Random,20,2471,606.7,24.55,20.0
+Prior outcome,20,2471,1077.99,43.63,35.53
+With duration,20,2471,1483.23,60.03,48.89
+Random,30,3707,910.18,24.55,30.0
+Prior outcome,30,3707,1283.61,34.63,42.31
+With duration,30,3707,1973.48,53.24,65.05
+Random,50,6178,1516.88,24.55,50.0
+Prior outcome,50,6178,1757.29,28.44,57.92
+With duration,50,6178,2286.26,37.01,75.35
+Random,100,12357,3034.0,24.55,100.0
+Prior outcome,100,12357,3034.0,24.55,100.0
+With duration,100,12357,3034.0,24.55,100.0
