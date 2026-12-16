@@ -77,21 +77,21 @@ def draw(out, report, curve):
     body = ""
     for i, b in enumerate(blocks):
         x = 44 + i * 81
-        rate = 100 * b["yes"] / b["n"]
-        colour = GREY if i < 7 else BLUE
-        body += box(x, 275 - rate * 3, 58, rate * 3, colour)
-        body += text(x + 29, 264 - rate * 3, f"{rate:.1f}%", 15, colour, "middle", 700)
-        body += text(x + 29, 300, i + 1, 15, MUTED, "middle")
-    body += text(313, 332, "Earlier · learn the order", 16, GREY, "middle", 700)
-    body += text(721, 332, "Later · test it", 16, BLUE, "middle", 700)
+        # Each equal-height column represents every record in its block.
+        share = b["yes"] / b["n"]
+        height = 180 * share
+        body += box(x, 105, 58, 180, "#dfe2e7", 0)
+        body += box(x, 285 - height, 58, height, "#163f85", 0)
+        body += text(x + 29, 129, f"{share:.2%}", 14, INK, "middle", 700)
+        body += text(x + 29, 310, i + 1, 15, MUTED, "middle")
     save(
         out,
         "timeline",
-        "The campaign changed over time",
-        "Sign-up rate in ten consecutive groups of roughly 4,119 records each",
+        "What percentage opened a deposit?",
+        "Each full bar is 100% of a block of about 4,119 records. Dark blue shows who signed up. Grey shows who didn’t.",
         body,
-        "These groups have similar record counts. They can span different amounts of time.",
-        385,
+        "The bank’s records run from earliest to latest. I learned from blocks 1–7 and tested on blocks 8–10.",
+        375,
     )
     for_history = []
     for h, name in zip(report["history"], ["Said yes", "Said no", "No earlier offer"]):

@@ -53,9 +53,9 @@ These are the first yes and first no for each previous result in the test period
 3. Keep all four zero-second calls. Excluding a row because of its eventual duration would already reveal something about the future. Keep the 12 exact repeats beyond their first occurrences too. Matching fields alone can’t prove duplicate customers.
 4. Reserve the **first 28,831 records** to learn the order and the **last 12,357** to test it. The earlier data had 1,606 sign-ups (5.57%). The later data had 3,034 (24.55%). If we draw names at random from the later records, we expect about 24.55% of those chosen to have opened a deposit.
 
-![Sign-up rates in ten blocks rise from 2.8% in the first to 45.9% in the last.](results/timeline.svg)
+![Sign-up rates in ten blocks rise from 2.77% in the first to 45.93% in the last.](results/timeline.svg)
 
-Each bar covers roughly 4,119 consecutive rows. The blocks can span different lengths of time. A random split would mix the very different early and late campaigns.
+Each full bar represents 100% of about 4,119 consecutive records. Dark blue shows the share who opened a deposit and grey shows the rest. For example, 114 of the first 4,118 signed up (2.77%). The blocks can span different lengths of time. A random split would mix the very different early and late campaigns.
 
 ## 3. How I chose 2,471 names from 12,357
 
