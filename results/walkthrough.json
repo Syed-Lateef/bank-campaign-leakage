@@ -1,0 +1,207 @@
+{
+  "audit": {
+    "blank": 0,
+    "fields": 21,
+    "records": 41188,
+    "repeats": 12,
+    "unknown": 10700,
+    "yes": 4640,
+    "zero_seconds": 4
+  },
+  "blocks": [
+    {
+      "block": 1,
+      "first": 1,
+      "last": 4118,
+      "n": 4118,
+      "prior_success": 0,
+      "yes": 114
+    },
+    {
+      "block": 2,
+      "first": 4119,
+      "last": 8237,
+      "n": 4119,
+      "prior_success": 0,
+      "yes": 145
+    },
+    {
+      "block": 3,
+      "first": 8238,
+      "last": 12356,
+      "n": 4119,
+      "prior_success": 0,
+      "yes": 174
+    },
+    {
+      "block": 4,
+      "first": 12357,
+      "last": 16475,
+      "n": 4119,
+      "prior_success": 0,
+      "yes": 273
+    },
+    {
+      "block": 5,
+      "first": 16476,
+      "last": 20594,
+      "n": 4119,
+      "prior_success": 0,
+      "yes": 257
+    },
+    {
+      "block": 6,
+      "first": 20595,
+      "last": 24712,
+      "n": 4118,
+      "prior_success": 6,
+      "yes": 225
+    },
+    {
+      "block": 7,
+      "first": 24713,
+      "last": 28831,
+      "n": 4119,
+      "prior_success": 44,
+      "yes": 418
+    },
+    {
+      "block": 8,
+      "calls": 823,
+      "first": 28832,
+      "history_pct": 11.92,
+      "last": 32950,
+      "n": 4119,
+      "prior_success": 118,
+      "random_pct": 11.99,
+      "yes": 494
+    },
+    {
+      "block": 9,
+      "calls": 823,
+      "first": 32951,
+      "history_pct": 17.68,
+      "last": 37069,
+      "n": 4119,
+      "prior_success": 166,
+      "random_pct": 15.73,
+      "yes": 648
+    },
+    {
+      "block": 10,
+      "calls": 823,
+      "first": 37070,
+      "history_pct": 72.67,
+      "last": 41188,
+      "n": 4119,
+      "prior_success": 1039,
+      "random_pct": 45.93,
+      "yes": 1892
+    }
+  ],
+  "cut": 28831,
+  "duration": [
+    {
+      "band": "under 1 min",
+      "test_n": 1208,
+      "test_yes": 0,
+      "train_n": 2973,
+      "train_yes": 1
+    },
+    {
+      "band": "1\u20133 min",
+      "test_n": 4346,
+      "test_yes": 450,
+      "train_n": 12061,
+      "train_yes": 107
+    },
+    {
+      "band": "3\u20136 min",
+      "test_n": 4006,
+      "test_yes": 1175,
+      "train_n": 8024,
+      "train_yes": 143
+    },
+    {
+      "band": "6\u201310 min",
+      "test_n": 1732,
+      "test_yes": 751,
+      "train_n": 3360,
+      "train_yes": 323
+    },
+    {
+      "band": "10+ min",
+      "test_n": 1065,
+      "test_yes": 658,
+      "train_n": 2413,
+      "train_yes": 1032
+    }
+  ],
+  "examples": [
+    {
+      "prior": "success",
+      "row": 29167,
+      "seconds": 345,
+      "y": "yes"
+    },
+    {
+      "prior": "success",
+      "row": 28845,
+      "seconds": 119,
+      "y": "no"
+    },
+    {
+      "prior": "failure",
+      "row": 28871,
+      "seconds": 944,
+      "y": "yes"
+    },
+    {
+      "prior": "failure",
+      "row": 28834,
+      "seconds": 804,
+      "y": "no"
+    },
+    {
+      "prior": "nonexistent",
+      "row": 28832,
+      "seconds": 299,
+      "y": "yes"
+    },
+    {
+      "prior": "nonexistent",
+      "row": 28833,
+      "seconds": 193,
+      "y": "no"
+    }
+  ],
+  "history": [
+    {
+      "score": 0.15384615384615385,
+      "segment": "success",
+      "strategy": "Prior outcome",
+      "test_n": 1323,
+      "test_yes": 887,
+      "train_n": 50,
+      "train_yes": 7
+    },
+    {
+      "score": 0.059748427672955975,
+      "segment": "failure",
+      "strategy": "Prior outcome",
+      "test_n": 3300,
+      "test_yes": 549,
+      "train_n": 952,
+      "train_yes": 56
+    },
+    {
+      "score": 0.05547770471776077,
+      "segment": "nonexistent",
+      "strategy": "Prior outcome",
+      "test_n": 7734,
+      "test_yes": 1598,
+      "train_n": 27829,
+      "train_yes": 1543
+    }
+  ]
+}

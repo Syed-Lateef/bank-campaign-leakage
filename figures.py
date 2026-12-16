@@ -1,0 +1,163 @@
+"""Build self-contained GitHub figures from the same counts used by the portfolio."""
+
+from html import escape
+
+BLUE, GREY, ORANGE, TEAL = "#2457ce", "#70819b", "#b65024", "#007869"
+INK, MUTED, RULE = "#122645", "#475d78", "#dfe7f2"
+
+
+def text(x, y, value, size=16, colour=INK, anchor="start", weight=400):
+    return f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-size="{size}" font-weight="{weight}" fill="{colour}">{escape(str(value))}</text>'
+
+
+def box(x, y, w, h, fill, r=4):
+    return f'<rect x="{x}" y="{y}" width="{w:.2f}" height="{h:.2f}" rx="{r}" fill="{fill}"/>'
+
+
+def save(out, name, title, subtitle, body, caption, height):
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 {height}" role="img">
+<title>{escape(title)}</title><desc>{escape(subtitle+" "+caption)}</desc>
+{box(0,0,880,height,"#f6f9fe",18)}
+<g font-family="Arial, sans-serif">
+{text(32,45,title,25,weight=700)}
+{text(32,75,subtitle,16,MUTED)}
+{body}
+{text(32,height-25,caption,16,MUTED)}
+</g></svg>
+"""
+    (out / f"{name}.svg").write_text(svg, encoding="utf-8")
+
+
+def bars(out, name, title, subtitle, rows, caption):
+    """Zero-based percentage scale with an explicit denominator beside each mark."""
+    body = ""
+    for i, (label, pct, detail, colour) in enumerate(rows):
+        y = 105 + i * 48
+        body += text(32, y + 18, label, 16)
+        body += box(207, y, 380, 23, RULE) + box(207, y, pct * 3.8, 23, colour)
+        body += text(659, y + 18, f"{pct:.2f}%", 16, colour, "end", 700)
+        body += text(848, y + 18, detail, 16, MUTED, "end")
+    save(out, name, title, subtitle, body, caption, 156 + 48 * len(rows))
+
+
+def draw(out, report, curve):
+    focus = [r for r in curve if r["budget_pct"] == 20]
+    bars(
+        out,
+        "chart",
+        "Which list finds more sign-ups?",
+        "Sign-ups per 100 selected records  /  2,471 places in every list",
+        [
+            (
+                name,
+                r["conversion_pct"],
+                f'≈ {r["expected_subscriptions"]:,.0f} sign-ups',
+                colour,
+            )
+            for r, name, colour in zip(
+                focus,
+                ["Random", "Past response", "With call length"],
+                [GREY, BLUE, ORANGE],
+            )
+        ],
+        "The orange list uses the length of a call that has yet to happen. It cannot guide the caller.",
+    )
+    blocks = report["blocks"]
+    body = ""
+    for i, b in enumerate(blocks):
+        x = 44 + i * 81
+        rate = 100 * b["yes"] / b["n"]
+        colour = GREY if i < 7 else BLUE
+        body += box(x, 275 - rate * 3, 58, rate * 3, colour)
+        body += text(x + 29, 264 - rate * 3, f"{rate:.1f}%", 15, colour, "middle", 700)
+        body += text(x + 29, 300, i + 1, 15, MUTED, "middle")
+    body += text(313, 332, "Earlier · learn the order", 16, GREY, "middle", 700)
+    body += text(721, 332, "Later · test it", 16, BLUE, "middle", 700)
+    save(
+        out,
+        "timeline",
+        "The campaign changed over time",
+        "Sign-up rate in ten consecutive groups of roughly 4,119 records each",
+        body,
+        "These groups have similar record counts. They can span different amounts of time.",
+        385,
+    )
+    for_history = []
+    for h, name in zip(
+        report["history"], ["Prior success", "Prior failure", "No prior campaign"]
+    ):
+        for split, colour in [("train", GREY), ("test", BLUE)]:
+            n, y = h[split + "_n"], h[split + "_yes"]
+            for_history.append(
+                (
+                    name if split == "train" else "Later",
+                    100 * y / n,
+                    f"{y:,} of {n:,}",
+                    colour,
+                )
+            )
+    bars(
+        out,
+        "history",
+        "How reliable was past response?",
+        "Grey shows earlier sign-up rates. Blue shows the same groups in the later records.",
+        for_history,
+        "Prior successes stayed first. The other two groups switched places in the later records.",
+    )
+    bars(
+        out,
+        "duration",
+        "Why call length looks so useful",
+        "Later sign-up rates grouped by the length of the latest call",
+        [
+            (
+                d["band"],
+                100 * d["test_yes"] / d["test_n"],
+                f'{d["test_yes"]:,} of {d["test_n"]:,}',
+                ORANGE,
+            )
+            for d in report["duration"]
+        ],
+        "A customer who wants the deposit may stay on the line to complete the paperwork.",
+    )
+    # Each point uses the same pre-call ranking. Only the number of available places changes.
+    body = ""
+    for p in range(0, 101, 25):
+        y = 330 - p * 2
+        body += box(88, y, 735, 1, RULE, 0) + text(76, y + 5, f"{p}%", 14, MUTED, "end")
+        body += text(88 + p * 7.35, 356, f"{p}%", 14, MUTED, "middle")
+    body += text(455, 388, "Share of the later list selected", 16, INK, "middle")
+    series = [r for r in curve if r["strategy"] == "Prior outcome"]
+    for key, colour in [("conversion_pct", BLUE), ("recall_pct", TEAL)]:
+        points = " ".join(
+            f'{88+7.35*r["budget_pct"]:.2f},{330-2*r[key]:.2f}' for r in series
+        )
+        body += f'<polyline points="{points}" fill="none" stroke="{colour}" stroke-width="4"/>'
+        body += f'<circle cx="235" cy="{330-2*series[19][key]}" r="6" fill="{colour}" stroke="white" stroke-width="2"/>'
+    body += text(88, 109, "Sign-ups among selected records", 16, BLUE, weight=700)
+    body += text(446, 109, "Share of all sign-ups reached", 16, TEAL, weight=700)
+    save(
+        out,
+        "tradeoff",
+        "A longer list reaches more people",
+        "Past-response rule at each budget from 1% to 100%. Dots mark the one-in-five budget.",
+        body,
+        "At full capacity every sign-up is on the list, but only about one in four selected records is a sign-up.",
+        440,
+    )
+    pairs = []
+    for b in blocks[7:]:
+        pairs.extend(
+            [
+                (f'Block {b["block"]} · random', b["random_pct"], "823 places", GREY),
+                ("Past response", b["history_pct"], "823 places", BLUE),
+            ]
+        )
+    bars(
+        out,
+        "stability",
+        "Would the rule have worked every time?",
+        "Keep the earlier ranking. Choose one in five separately in each of the last three groups.",
+        pairs,
+        "Most of the advantage appears in the last group. A fresh trial is needed before rollout.",
+    )
