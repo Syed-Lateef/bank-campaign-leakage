@@ -4,6 +4,17 @@ A bank wants to offer customers a **term deposit**. Customers leave their money 
 
 Imagine you’re managing the calls. You have **12,357 names** and enough time to call **2,471** of them, about one in five. How can you choose the people most likely to accept?
 
+### Where did the 12,357 names come from?
+
+The bank’s file has **41,188 records** in date order. I split the file into two parts.
+
+| Which records? | What did I use them for? | Can these names go on the call list? |
+|---|---|---|
+| First 28,831 (about 70%) | Learn which groups usually opened a deposit. | No |
+| Last 12,357 (about 30%) | Try two ways of choosing 2,471 names. | Yes |
+
+The **2,471** is the call limit I chose for this example. It’s one fifth of 12,357, rounded down. Both methods use the same candidates and the same limit.
+
 ## Two ways to choose whom to call
 
 1. **Pick at random.** Imagine drawing 2,471 names from a hat. Everyone has the same chance of being called.
@@ -65,19 +76,31 @@ Choosing 2,471 of the 12,357 later records at random should pick up about 607 of
 
 ### B. Use past replies
 
-I grouped the earlier records by the outcome of the previous campaign and counted how often each group signed up.
+**Why call people who said yes before?** Each row has two different answers. One describes what happened in a previous campaign. The other tells us whether the customer opened a deposit in the campaign recorded on that row.
 
-| Order | Previous campaign | Earlier sign-ups | Rate used to rank | Later sign-ups |
-|---:|---|---:|---:|---:|
-| 1 | Said yes | 7 of 50 | 15.38% | 887 of 1,323 |
-| 2 | Said no | 56 of 952 | 5.97% | 549 of 3,300 |
-| 3 | No earlier offer | 1,543 of 27,829 | 5.55% | 1,598 of 7,734 |
+I looked only at the **28,831 older records**. Of those, **50** showed a customer who had accepted the previous offer. Of those same 50, **7** opened a deposit again and **43** didn’t. So the rate for that group was **7 ÷ 50 = 14%**.
 
-**Why isn’t 7 out of 50 shown as 14% in the ranking?** Small groups can look perfect after a single lucky result. For ranking only, I added one imaginary yes and one no to each group. That gives `(7 + 1) ÷ (50 + 2) = 15.38%`. These adjusted scores order the list. The charts and evaluation use the real counts.
+| Reply to the previous offer | Older records | Opened a deposit this time | Observed rate | Calling order |
+|---|---:|---:|---:|---|
+| Said yes | 50 | 7 | 14.00% | First |
+| Said no | 952 | 56 | 5.88% | Second |
+| No earlier offer | 27,829 | 1,543 | 5.54% | Third |
+| **Total** | **28,831** | **1,606** | **5.57%** | |
 
-![Earlier and later results for each history. Previous success stayed first while the other groups reversed order.](results/history.svg)
+<details>
+<summary>How I adjusted the scores for small groups</summary>
 
-The number who had said yes before grew from 50 out of 28,831 to 1,323 out of 12,357. In the earlier records, customers who said no had a slight edge over those with no earlier offer. In the later records, those with no earlier offer did better (20.66% versus 16.64%). Reordering them after seeing the test answers would give a misleading estimate.
+For ranking only, I added one hypothetical yes and one no to each group. This prevents a tiny group from getting a perfect score from one lucky result. The first group’s score is `(7 + 1) ÷ (50 + 2) = 15.38%`. The others scored 5.97% and 5.55%. The adjustment kept the same order. All customer counts and reported deposit rates use the real records.
+
+</details>
+
+### Is this a decision tree?
+
+It’s a **ranking rule with one question**. I chose the question in advance. The older records determined which replies got priority. A decision tree algorithm would learn which question to ask and where to split the data. Here the branches simply show the order in which I filled the list.
+
+Now switch to the **12,357 later records**. This is a different group of records, so the number who previously said yes is now **1,323**. I kept the new deposit decisions hidden until I finished choosing names.
+
+![The previous reply determines priority. Include all 1,323 who previously said yes, draw 1,148 of 3,300 who said no and skip the remaining group because the list is full.](results/call-rule.svg)
 
 ### How the second list adds up
 
@@ -89,6 +112,15 @@ The number who had said yes before grew from 50 out of 28,831 to 1,323 out of 12
 | **Total** | **12,357** | **2,471** | **≈1,078** |
 
 After choosing all 1,323 customers who said yes before, I still needed 1,148 more names. The 3,300 customers who said no before all have the same score. A fair draw from that group would include `1,148 × 549 ÷ 3,300 ≈ 191` sign-ups on average. This explains the decimal counts in the CSVs. Adding 887 and about 191 gives about **1,078**. The list is now full, so nobody from the third group gets picked.
+
+<details>
+<summary>Did the order hold up in the later records?</summary>
+
+![Deposit rates by previous reply across the earlier records and later test.](results/history.svg)
+
+Previous yeses still had the highest deposit rate. The other two groups reversed order. In the test, customers with no earlier offer did better than those who said no (20.66% versus 16.64%). Reordering them after seeing the test answers would give a misleading estimate.
+
+</details>
 
 ### C. Use call length too, to demonstrate the mistake
 
@@ -162,7 +194,7 @@ The first run fetches the [public ZIP](https://archive.ics.uci.edu/static/public
 |---|---|
 | [analyse.py](analyse.py) | Read and validate the data, handle tied scores, test 100 list sizes and repeat the test by period. |
 | [segments.sql](segments.sql) | Count each group and calculate its score exclusively from earlier outcomes. |
-| [figures.py](figures.py) | Build all six charts from the same calculations. |
+| [figures.py](figures.py) | Build all seven figures from the same calculations. |
 | [test_analysis.py](test_analysis.py) | Flip later answers, replace durations, test ties and verify counts across the entire budget range. |
 
 ## Data credit

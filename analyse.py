@@ -5,7 +5,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
-from figures import draw
+from figures import call_rule, draw
 import sqlite3
 import urllib.request
 from zipfile import ZipFile
@@ -235,6 +235,7 @@ def main():
         (OUT / f"{name}.json").write_text(
             json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
+    call_rule(OUT, allocate(report["history"], focus[0]["calls"]))
     draw(OUT, report, curve)
     print(json.dumps(summary, indent=2))
 

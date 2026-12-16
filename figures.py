@@ -40,6 +40,59 @@ def bars(out, name, title, subtitle, rows, caption):
     save(out, name, title, subtitle, body, caption, 156 + 48 * len(rows))
 
 
+def call_rule(out, groups):
+    """Show how the three pre-call groups fill the fixed one-in-five list."""
+    labels = {
+        "success": "Said yes",
+        "failure": "Said no",
+        "nonexistent": "No earlier offer",
+    }
+    total = sum(g["available"] for g in groups)
+    body = box(207, 102, 466, 50, "#163f85", 10)
+    body += text(
+        440,
+        133,
+        "How did they respond to the previous offer?",
+        18,
+        "#fff",
+        "middle",
+        700,
+    )
+    body += '<path d="M440 152V192 M164 192V172H716V192" stroke="#93afd6" stroke-width="2" fill="none"/>'
+    for i, g in enumerate(groups):
+        center = 164 + 276 * i
+        count = int(g["selected"])
+        action = (
+            "Skip this group"
+            if not count
+            else (
+                f"Take all {count:,}"
+                if count == g["available"]
+                else f"Draw {count:,} at random"
+            )
+        )
+        body += box(center - 129, 192, 258, 114, "#fff", 10)
+        body += text(
+            center, 223, f'{i+1}. {labels[g["segment"]]}', 18, INK, "middle", 700
+        )
+        body += text(center, 250, f'{g["available"]:,} candidates', 16, MUTED, "middle")
+        body += text(center, 282, action, 17, BLUE if count else MUTED, "middle", 700)
+    equation = " + ".join(f'{g["selected"]:,.0f}' for g in groups)
+    calls = sum(g["selected"] for g in groups)
+    body += text(
+        440, 346, f"{equation} = {calls:,.0f} names to call", 20, INK, "middle", 700
+    )
+    save(
+        out,
+        "call-rule",
+        f"How I chose {calls:,.0f} names from the {total:,} candidates",
+        "Use the order learned from the older records. Stop when the list is full.",
+        body,
+        "The previous reply determines priority. The new deposit decision stays hidden until the list is complete.",
+        400,
+    )
+
+
 def draw(out, report, curve):
     focus = [r for r in curve if r["budget_pct"] == 20]
     # Compare only choices the bank could make before dialling.
