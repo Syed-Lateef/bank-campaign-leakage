@@ -42,25 +42,36 @@ def bars(out, name, title, subtitle, rows, caption):
 
 def draw(out, report, curve):
     focus = [r for r in curve if r["budget_pct"] == 20]
-    bars(
+    # Compare only choices the bank could make before dialling.
+    # Both bars have the full call list as their denominator.
+    body = ""
+    calls = focus[0]["calls"]
+    for i, (row, label, colour) in enumerate(
+        zip(focus[:2], ["Pick at random", "Use past replies"], [GREY, BLUE])
+    ):
+        y = 112 + 85 * i
+        body += text(32, y, label, 18, INK, weight=700)
+        body += text(
+            848,
+            y,
+            f'About {row["expected_subscriptions"]:,.0f} of {calls:,}',
+            18,
+            INK,
+            "end",
+            700,
+        )
+        body += box(32, y + 13, 816, 21, RULE) + box(
+            32, y + 13, 816 * row["expected_subscriptions"] / calls, 21, colour
+        )
+    gain = focus[1]["expected_subscriptions"] - focus[0]["expected_subscriptions"]
+    save(
         out,
         "chart",
-        "Which list finds more sign-ups?",
-        "Sign-ups per 100 selected records  /  2,471 places in every list",
-        [
-            (
-                name,
-                r["conversion_pct"],
-                f'≈ {r["expected_subscriptions"]:,.0f} sign-ups',
-                colour,
-            )
-            for r, name, colour in zip(
-                focus,
-                ["Random", "Past response", "With call length"],
-                [GREY, BLUE, ORANGE],
-            )
-        ],
-        "The orange list uses the length of a call that has yet to happen. It cannot guide the caller.",
+        "How many on each list opened a deposit?",
+        f"Each list has {calls:,} names. The coloured part shows who opened a deposit. The rest didn’t.",
+        body,
+        f"Using past replies identified about {gain:,.0f} more people who opened a deposit.",
+        287,
     )
     blocks = report["blocks"]
     body = ""
@@ -83,9 +94,7 @@ def draw(out, report, curve):
         385,
     )
     for_history = []
-    for h, name in zip(
-        report["history"], ["Prior success", "Prior failure", "No prior campaign"]
-    ):
+    for h, name in zip(report["history"], ["Said yes", "Said no", "No earlier offer"]):
         for split, colour in [("train", GREY), ("test", BLUE)]:
             n, y = h[split + "_n"], h[split + "_yes"]
             for_history.append(
@@ -99,10 +108,10 @@ def draw(out, report, curve):
     bars(
         out,
         "history",
-        "How reliable was past response?",
+        "Who opened a deposit this time?",
         "Grey shows earlier sign-up rates. Blue shows the same groups in the later records.",
         for_history,
-        "Prior successes stayed first. The other two groups switched places in the later records.",
+        "Customers who said yes before had the highest deposit rate in both periods.",
     )
     bars(
         out,
@@ -120,7 +129,7 @@ def draw(out, report, curve):
         ],
         "A customer who wants the deposit may stay on the line to complete the paperwork.",
     )
-    # Each point uses the same pre-call ranking. Only the number of available places changes.
+    # Each point uses the same pre-call ranking. Only the list size changes.
     body = ""
     for p in range(0, 101, 25):
         y = 330 - p * 2
@@ -140,7 +149,7 @@ def draw(out, report, curve):
         out,
         "tradeoff",
         "A longer list reaches more people",
-        "Past-response rule at each budget from 1% to 100%. Dots mark the one-in-five budget.",
+        "Using past replies to pick 1% to 100% of the names. The two markers show the 20% list.",
         body,
         "At full capacity every sign-up is on the list, but only about one in four selected records is a sign-up.",
         440,
@@ -149,8 +158,8 @@ def draw(out, report, curve):
     for b in blocks[7:]:
         pairs.extend(
             [
-                (f'Block {b["block"]} · random', b["random_pct"], "823 places", GREY),
-                ("Past response", b["history_pct"], "823 places", BLUE),
+                (f'Block {b["block"]} · random', b["random_pct"], "823 names", GREY),
+                ("Use past replies", b["history_pct"], "823 names", BLUE),
             ]
         )
     bars(
